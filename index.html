@@ -1,0 +1,355 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Match-O-Matic</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#ffc9e0;--dot:#ff9cc6;--ink:#1b1b1b;--card:#fffdf2;--pink:#ff5fa2;--yel:#ffd93b;--teal:#2ec4b6;--red:#e5252a;--body:"Fredoka",system-ui,sans-serif;--disp:"Bangers","Arial Black",system-ui,sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1b4d;--dot:#3d2a73}}
+:root[data-theme="dark"]{--bg:#2a1b4d;--dot:#3d2a73}
+*{box-sizing:border-box}html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(var(--dot) 3px,transparent 3.5px) 0 0/24px 24px,var(--bg);color:var(--ink);font:17px/1.4 var(--body);min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow-x:hidden}
+main{width:100%;max-width:500px;min-width:0}
+.form{background:var(--card);border:4px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:20px 18px 22px;position:relative}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:13px;margin-bottom:14px}
+.head span{background:var(--yel);border:2px solid var(--ink);border-radius:99px;padding:2px 10px}.head span:first-child{background:var(--teal)}
+h1{font:400 clamp(30px,9vw,40px)/1.02 var(--disp);letter-spacing:.03em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;color:#4a4a4a}
+label,.qnum{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+input,button{font:600 17px var(--body);color:var(--ink)}
+input{width:100%;padding:12px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.go{width:100%;margin-top:14px;padding:14px;background:var(--pink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);font-weight:700;font-size:18px}
+.go:active,.opt:active,.yn button:active,.sensor:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.link{background:none;border:0;text-decoration:underline;font-size:14px;font-weight:500;padding:12px 0 0;color:#4a4a4a}
+.err{color:var(--red);font-weight:600;font-size:14px;min-height:22px;margin:6px 0 0}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{text-align:left;padding:12px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);font-weight:500;display:flex;gap:10px;align-items:center}
+.opt b{background:var(--yel);border:2px solid var(--ink);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px;flex:none}
+.opt:hover{background:#fff3b0}
+.bar{height:22px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;margin:16px 0 10px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--pink) 0 10px,#ff8fc0 10px 20px)}
+.status{min-height:24px;font-weight:500}
+.count{font:400 110px/1 var(--disp);margin:0 0 6px}
+.shake{animation:shk .5s infinite}
+@keyframes shk{25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-3px,-2px)}}
+.row{display:grid;grid-template-columns:1fr 120px;gap:16px;align-items:start}
+.fields{min-width:0}dl{margin:0}
+dt{font-weight:600;font-size:12px;color:#666;margin-top:10px}
+dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}
+.photo{width:120px;height:150px;background:#fff;border:3px solid var(--ink);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#555;line-height:1.35;padding:6px}
+.photo svg{width:100%;height:100%}
+.pct{font:400 58px/1 var(--disp);color:var(--pink);text-shadow:3px 3px 0 var(--ink);margin:6px 0 2px}
+ul.notes{list-style:none;margin:14px 0 6px;padding:0}
+.notes li{padding:9px 0;border-top:2px dashed var(--ink);line-height:1.4}
+.stamp{position:absolute;right:10px;top:54px;border:4px solid var(--red);color:var(--red);background:#fffdf2e6;font:400 24px var(--disp);letter-spacing:.06em;padding:2px 10px;border-radius:8px;transform:rotate(-9deg);animation:thump .35s cubic-bezier(.2,.9,.3,1.2) both;pointer-events:none}
+@keyframes thump{from{transform:rotate(-9deg) scale(2.4);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.95}}
+/* fib-o-meter */
+.dev{background:var(--teal);border:4px solid var(--ink);border-radius:16px;padding:10px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.top b{font:400 24px var(--disp);letter-spacing:.04em;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.st{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px}
+.led{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:#ccc}.led.on{background:#3ddc6b}.led.bad{background:var(--red)}
+.scr{background:#fffdf2;border:3px solid var(--ink);border-radius:10px;position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:100px}
+.flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 56px var(--disp);letter-spacing:.06em;text-shadow:3px 3px 0 var(--ink);opacity:0;pointer-events:none}
+.flash.lie{color:#ff4040}.flash.true{color:#3ddc6b}.flash.show{opacity:1}
+.sensor{width:100%;padding:18px 12px;background:var(--yel);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;font-weight:700}
+.sensor.held{background:#ffb3d3}
+.sensor i{position:absolute;left:0;bottom:0;height:8px;width:0;background:var(--pink)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{padding:16px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);font-size:20px;font-weight:700}
+.yn button:disabled{opacity:.45}
+.reason{min-height:44px;margin:14px 0 0;color:var(--ink);font-weight:500}
+/* reflex */
+.stats{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:13px;margin-bottom:10px}
+#arena{position:relative;height:280px;background:#bfe9ff;border:3px solid var(--ink);border-radius:14px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#pad{position:absolute;left:0;top:0;width:100%;height:100%;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 36px var(--disp);letter-spacing:.04em;padding:10px;background:#bfe9ff;color:var(--ink);transition:left .09s,top .09s,width .09s,height .09s,border-radius .09s}
+#pad.wait{background:#ff5a4d;color:#fff}#pad.go{background:#2fd16b;color:var(--ink)}
+#pad.dot{width:58px;height:58px;border:3px solid var(--ink);border-radius:50%;font-size:0;background:#2fd16b}
+#msg{min-height:26px;margin:12px 0 0;font-weight:600}
+/* fake-outs */
+#ad{position:fixed;inset:0;z-index:40;background:rgba(27,27,27,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.adc{background:var(--yel);border:4px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:28px 20px 20px;max-width:360px;text-align:center;position:relative}
+.adc b{font:400 42px/1 var(--disp);display:block;margin-bottom:8px;color:var(--red);letter-spacing:.04em}
+.adc p{color:var(--ink);font-weight:500}
+#adx{position:absolute;right:8px;top:8px;width:34px;height:34px;border:3px solid var(--ink);border-radius:50%;background:#fff;font-weight:700;padding:0;transition:left .08s,top .08s;z-index:2}
+#adm{min-height:24px;margin-top:10px;font-weight:600}
+#toast{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:80;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:99px;padding:8px 18px;font-weight:700;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+#dead{position:fixed;inset:0;z-index:90;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:400 44px var(--disp);letter-spacing:.04em;cursor:default}
+#dead.yel{background:var(--yel);color:var(--ink)}
+#dead svg{width:min(60vw,240px)}#dead.yel svg{animation:bn .5s ease-in-out infinite alternate}
+@keyframes bn{to{transform:translateY(-14px) rotate(6deg)}}
+#fx{position:fixed;inset:0;z-index:50;pointer-events:none;display:none}#fx.on{display:block}
+#fx svg{position:absolute;inset:0;width:100%;height:100%}
+#fx .b{position:absolute;left:0;right:0;opacity:.45}
+#fx .code{position:absolute;left:0;right:0;top:46%;text-align:center;color:#fff;font:700 15px/1.5 var(--body);text-shadow:0 0 8px #000;padding:0 20px}
+.jitter{animation:jit .3s steps(2) infinite;filter:contrast(1.3) saturate(1.6) hue-rotate(18deg)}
+@keyframes jit{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-2px) skewX(1deg)}100%{transform:translate(-2px,2px)}}
+#black{position:fixed;inset:0;z-index:60;background:#000;display:none;align-items:center;justify-content:center;color:#4a4a4a;font:600 13px var(--body)}
+#scare{position:fixed;inset:0;z-index:70;background:#e11d2e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#scare svg{width:min(70vw,320px)}
+#scare b{font:400 clamp(100px,32vw,180px)/.9 var(--disp);color:#fff;letter-spacing:.03em}
+.once{animation:one .5s linear}
+@keyframes one{20%{transform:translate(-12px,6px)}40%{transform:translate(10px,-8px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(8px,6px)}}
+/* newspaper */
+.news{background:#fff8e1;border:4px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--ink);padding:18px;color:var(--ink)}
+.mast{font:400 36px/1 var(--disp);letter-spacing:.05em;border-bottom:4px double var(--ink);padding-bottom:6px}
+.date{font-size:12px;font-weight:600;padding:6px 0 12px;color:#555}
+.news h2{font:400 clamp(28px,8.5vw,38px)/1.05 var(--disp);letter-spacing:.03em;margin:0 0 8px;text-wrap:balance}
+.sub{font-style:italic;font-weight:500;margin:0 0 12px}
+.news p{color:#222}
+.quote{border-left:5px solid var(--pink);padding-left:12px;font-size:19px;font-weight:600;margin:14px 0}
+.nr{display:inline-block;border:3px solid var(--red);color:var(--red);font:400 20px var(--disp);letter-spacing:.08em;padding:2px 10px;border-radius:6px;transform:rotate(-6deg);margin:4px 0 12px}
+.reveal{background:#fff;border:3px dashed var(--ink);border-radius:12px;padding:12px;margin-top:8px;font-weight:500}
+.news .link{display:block;width:100%;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:420px){.row{grid-template-columns:1fr}.photo{width:100%;max-width:160px}.stamp{font-size:19px;top:50px}}
+@media(prefers-reduced-motion:reduce){.shake,.stamp,.once,.jitter,#dead.yel svg{animation:none}#pad,#adx{transition:none}}
+</style></head><body>
+<main id="root">
+<section class="form" id="s-name">
+ <div class="head"><span>Match-O-Matic</span><span>100% free</span></div>
+ <h1>Find out who you’re compatible with</h1>
+ <p>Enter your name. Three silly steps: a lie test, five questions about you, and a human check.</p>
+ <label for="name">Your name</label>
+ <input id="name" type="text" maxlength="24" autocomplete="off">
+ <div class="err" id="err" aria-live="polite"></div>
+ <button class="go" id="start" type="button">Let’s go</button>
+</section>
+
+<section class="form" id="s-lie" hidden>
+ <div class="head"><span class="no"></span><span>Step 1 of 3</span></div>
+ <div class="dev"><div class="top"><b>Fib-o-Meter 3000</b><span class="st"><i class="led" id="led"></i><span id="state">Standby</span></span></div>
+  <div class="scr"><canvas id="trace" height="100" aria-label="Live squiggle"></canvas><div class="flash" id="flash" aria-hidden="true"></div></div></div>
+ <div id="l-hold"><p>Press and hold the big button for two seconds to warm up the meter.</p><div class="err" id="herr" aria-live="polite"></div>
+  <button class="sensor" id="sensor" type="button">Hold to warm up<i id="prog"></i></button></div>
+ <div id="l-test" hidden><div class="qnum" id="lqn"></div><h1 id="lq" style="font-size:clamp(24px,7vw,30px);min-height:62px"></h1>
+  <div class="yn"><button id="yes" type="button">YES</button><button id="no" type="button">NO</button></div><p class="reason" id="reason" aria-live="polite"></p></div>
+ <div id="l-done" hidden><h1 id="ld-t"></h1><p id="ld-p"></p><button class="go" id="ld-go" type="button">Continue</button></div>
+</section>
+
+<section class="form" id="s-q" hidden>
+ <div class="head"><span id="q-who"></span><span id="q-of"></span></div>
+ <div class="qnum" id="qnum"></div>
+ <h1 id="q" style="font-size:clamp(26px,7.5vw,34px)"></h1>
+ <div class="opts" id="opts"></div>
+ <button class="link" id="back" type="button">Previous question</button>
+</section>
+
+<section class="form" id="s-calc" hidden>
+ <div class="head"><span class="no"></span><span>Step 2 of 3</span></div>
+ <h1 id="calc-t">Searching</h1>
+ <div class="bar"><i id="fill"></i></div><div class="status" id="status" aria-live="polite"></div>
+</section>
+
+<section class="form" id="s-boom" hidden>
+ <div class="head"><span class="no"></span><span>Found one!</span></div>
+ <div class="count" id="count">3</div><div class="status">Getting your file ready.</div>
+</section>
+
+<section class="form" id="s-profile" hidden>
+ <div class="head"><span class="no"></span><span>Match file</span></div>
+ <h1 id="p-title" style="font-size:clamp(26px,7.5vw,34px)"></h1>
+ <div class="row"><div class="fields"><dl>
+  <dt>Applicant</dt><dd id="p-app"></dd><dt>Your top traits</dt><dd id="p-q"></dd><dt>Compatibility</dt><dd><div class="pct" id="pct"></div></dd>
+ </dl></div><div class="photo">Photo hidden<br>until you<br>say OK</div></div>
+ <button class="go" id="reveal" type="button">OK, show the photo</button>
+</section>
+
+<section class="form" id="s-result" hidden>
+ <div class="head"><span class="no"></span><span>Match file</span></div>
+ <div class="stamp">Match confirmed</div>
+ <h1 id="r-title" style="font-size:clamp(26px,7.5vw,34px)"></h1>
+ <div class="row"><div class="fields"><dl>
+  <dt>Name</dt><dd id="r-name"></dd><dt>Job</dt><dd id="r-job"></dd><dt>Compatibility</dt><dd id="r-pct"></dd>
+ </dl></div><div class="photo" id="r-photo"></div></div>
+ <ul class="notes" id="notes"></ul>
+ <p>Last step. Prove you are a human. Tap the pad when it turns green.</p>
+ <button class="go" id="to3" type="button">I am a human</button>
+</section>
+
+<section class="form" id="s-play" hidden>
+ <div class="head"><span class="no"></span><span>Step 3 of 3</span></div>
+ <div class="stats"><span id="st-round"></span><span id="st-best"></span></div>
+ <div id="arena"><button id="pad" type="button" aria-live="polite"></button></div>
+ <div id="msg" aria-live="polite"></div>
+</section>
+
+<section id="s-news" hidden><div class="news">
+ <div class="mast">The Daily Fumble</div><div class="date" id="date"></div>
+ <h2 id="hl"></h2><div class="sub" id="sub"></div><div class="nr">Not real news</div>
+ <p id="p1"></p><p id="p2"></p><div class="quote" id="quote"></div>
+ <p>Experts say the game was not rigged. It was rigged.</p>
+ <div class="reveal">This was a prank. The lie meter reads nothing, the match is a household object, the ad could not be closed, the battery was fine, and the dot never wanted to be caught. Send the link to a friend.</div>
+ <button class="go" id="share" type="button">Send it to a friend</button>
+ <button class="link" id="again" type="button">Start over</button>
+</div></section>
+</main>
+
+<div id="ad" hidden><div class="adc"><button id="adx" type="button" aria-label="Close">X</button><b>CONGRATS!</b><p>You are visitor number 1,000,000. Claim your free toaster!</p><button class="go" id="adgo" type="button">CLAIM NOW</button><div id="adm" aria-live="polite"></div></div></div>
+<div id="toast" hidden>Battery 1%</div>
+<div id="dead" hidden></div>
+<div id="fx" aria-hidden="true"><svg id="cracks" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div id="bars"></div><div class="code">Sensor error 0x7F<br>Too much tapping</div></div>
+<div id="black" aria-hidden="true">Restarting screen</div>
+<div id="scare" aria-hidden="true"><svg viewBox="0 0 200 110" role="img" aria-label="Wide eyes"><circle cx="55" cy="55" r="48" fill="#fff"/><circle cx="145" cy="55" r="48" fill="#fff"/><circle cx="60" cy="60" r="20" fill="#14181d"/><circle cx="140" cy="60" r="20" fill="#14181d"/></svg><b>BOO</b></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,au=null;
+function ac(){au=au||new(window.AudioContext||window.webkitAudioContext)();return au}
+function beep(f,ms,t,v){try{var a=ac(),o=a.createOscillator(),g=a.createGain();o.type=t||"triangle";o.frequency.value=f;g.gain.value=v||.035;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+ms/1000)}catch(e){}}
+function noise(ms,v){try{var a=ac(),n=Math.floor(a.sampleRate*ms/1000),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var s=a.createBufferSource(),g=a.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(a.destination);s.start()}catch(e){}}
+var screens=["s-name","s-lie","s-q","s-calc","s-boom","s-profile","s-result","s-play","s-news"];
+function show(id){screens.forEach(function(s){$(s).hidden=s!==id});scrollTo(0,0)}
+var timers=[];
+function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
+function clearAll(){timers.forEach(function(t){clearTimeout(t);clearInterval(t)});timers=[]}
+function cleanName(v){return v.replace(/\s+/g," ").trim().replace(/(^|\s)\S/g,function(m){return m.toUpperCase()})}
+var name="",lies=0,lp=0,deadDone=false;
+
+/* ---------- step 1: fib-o-meter ---------- */
+var cv=$("trace"),cx=cv.getContext("2d"),smp=[],amp=.12,tamp=.12,lst=0,W=0,H=100,fr=0;
+function size(){var d=devicePixelRatio||1;W=cv.clientWidth;if(!W)return;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0)}
+function draw(){cx.clearRect(0,0,W,H);cx.strokeStyle="#eadfbd";cx.lineWidth=1;for(var y=20;y<H;y+=20){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+cx.strokeStyle="#ff2e7e";cx.lineWidth=3;cx.lineJoin="round";cx.beginPath();smp.forEach(function(v,i){var x=W-(smp.length-1-i)*3,yy=H/2+v*H*.45;i?cx.lineTo(x,yy):cx.moveTo(x,yy)});cx.stroke()}
+function tick(){fr++;if(W&&(!reduce||fr%6===0)){amp+=(tamp-amp)*.08;lst+=((Math.random()*2-1)-lst)*.5;smp.push(lst*amp);var m=Math.floor(W/3)+2;while(smp.length>m)smp.shift();draw()}requestAnimationFrame(tick)}
+addEventListener("resize",size);requestAnimationFrame(tick);
+function state(t,l){$("state").textContent=t;$("led").className="led"+(l?" "+l:"")}
+function pulse(l,ms){tamp=l;later(function(){tamp=.12},ms)}
+
+var lq=[
+{q:function(n){return"Is your name "+n+"?"},yes:["TRUE","Warm-up answer. Needle is calm."],no:["LIE","That is what the form says."]},
+{q:function(){return"Are you sitting down right now?"},yes:["TRUE","Normal reading."],no:["TRUE","Normal reading. Respect."]},
+{q:function(){return"Have you ever read the full terms and conditions?"},yes:["LIE","Big wiggle on the word “full”."],no:["TRUE","Nobody has. Noted."]},
+{q:function(){return"Have you ever said “I’m almost there” while still at home?"},yes:["TRUE","Calm needle. We all do it."],no:["LIE","The needle went on a trip."]},
+{q:function(){return"Do you wash your hands every single time you should?"},yes:["LIE","The needle went sideways."],no:["TRUE","Honest. Please fix it."]},
+{q:function(){return"Have you told the truth during this test?"},yes:["LIE","Huge wiggle. We are impressed."],no:["LIE","You lied about lying. That is a record."]}
+],lcur=0,llock=false;
+var sensor=$("sensor"),prog=$("prog"),hs=0,ht=null;
+function holdBegin(e){if(e.cancelable)e.preventDefault();if(ht)return;hs=performance.now();sensor.classList.add("held");state("Warming up","on");tamp=.5;
+ht=setInterval(function(){var p=Math.min((performance.now()-hs)/2000,1);prog.style.width=p*100+"%";if(p>=1)holdEnd(true)},40);timers.push(ht)}
+function holdEnd(ok){if(!ht)return;clearInterval(ht);ht=null;sensor.classList.remove("held");prog.style.width="0";tamp=.12;
+if(ok===true){beep(880,120);$("l-hold").hidden=true;$("l-test").hidden=false;lcur=0;lies=0;lask()}else{state("Standby","");$("herr").textContent="Too early. Hold for two seconds.";beep(200,150,"sawtooth")}}
+sensor.addEventListener("pointerdown",holdBegin);
+["pointerup","pointerleave","pointercancel"].forEach(function(v){sensor.addEventListener(v,function(){holdEnd(false)})});
+sensor.addEventListener("contextmenu",function(e){e.preventDefault()});
+sensor.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&!e.repeat)holdBegin(e)});
+sensor.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter")holdEnd(false)});
+function lask(){llock=false;$("lqn").textContent="Question "+(lcur+1)+" of "+lq.length;$("lq").textContent=lq[lcur].q(name);$("reason").textContent="";$("yes").disabled=$("no").disabled=false;state("Listening","on")}
+function answer(w){if(llock)return;llock=true;$("yes").disabled=$("no").disabled=true;var r=lq[lcur][w],bad=r[0]==="LIE";
+state("Thinking","on");pulse(.45,700);beep(400,90,"square");
+later(function(){var f=$("flash");f.textContent=r[0];f.className="flash "+(bad?"lie":"true")+" show";state(bad?"Fib!":"Truth",bad?"bad":"on");pulse(bad?1:.2,1400);
+beep(bad?150:880,bad?450:160,bad?"sawtooth":"triangle",bad?.05:.035);$("reason").textContent=r[1];if(bad)lies++;
+later(function(){f.className="flash "+(bad?"lie":"true")},1200);
+later(function(){lcur++;lcur<lq.length?lask():ldone()},2300)},800)}
+$("yes").addEventListener("click",function(){answer("yes")});$("no").addEventListener("click",function(){answer("no")});
+function ldone(){lp=Math.round(lies/lq.length*100);$("l-test").hidden=true;$("l-done").hidden=false;
+$("ld-t").textContent="Fib score "+lp+"%";$("ld-p").textContent=name+" is a liar. Even one fib counts. We will keep going anyway.";state("Done","bad");pulse(.6,1200);beep(150,500,"sawtooth",.05)}
+$("ld-go").addEventListener("click",function(){state("Standby","");ad()});
+
+/* ---------- fake-out 1: pop-up ad with a shy X ---------- */
+var adMiss=0,adLines=["Nope.","Too slow.","Almost.","The X is shy.","It moved again."];
+function ad(){adMiss=0;var x=$("adx");x.style.position="";x.style.left=x.style.top="";$("adm").textContent="";$("ad").hidden=false;beep(660,80);later(function(){beep(880,80)},100)}
+function adClose(t){$("adm").textContent=t;beep(110,300,"sawtooth",.06);later(function(){if($("ad").hidden)return;$("ad").hidden=true;cur=0;picks=[];show("s-q");ask()},1000)}
+$("adx").addEventListener("click",function(){if(adMiss>=5)return;adMiss++;var x=this;x.style.position="fixed";x.style.left=Math.random()*(innerWidth-44)+"px";x.style.top=Math.random()*(innerHeight-44)+"px";$("adm").textContent=adLines[adMiss-1];beep(240,80,"square",.03);if(adMiss>=5)later(function(){adClose("Fine. Closing it for you.")},900)});
+$("adgo").addEventListener("click",function(){adClose("Prize delivered: one honk.")});
+
+/* ---------- fake-out 2: dead battery ---------- */
+function bat(c,w,fun){return'<svg viewBox="0 0 130 70" role="img" aria-label="Battery"><rect x="4" y="8" width="104" height="54" rx="10" fill="'+(fun?"#fffdf2":"none")+'" stroke="'+c+'" stroke-width="6"/><rect x="110" y="26" width="14" height="18" rx="4" fill="'+c+'"/>'+(w?'<rect x="12" y="16" width="'+w+'" height="38" rx="5" fill="#3ddc6b"/>':'<rect x="12" y="16" width="8" height="38" rx="4" fill="'+c+'"/>')+(fun?eyes(58,36,14):"")+"</svg>"}
+function dead(cb){var t=$("toast"),d=$("dead");t.hidden=false;beep(300,120,"square");
+later(function(){t.hidden=true;d.className="";d.innerHTML="";d.hidden=false;
+function wake(){d.removeEventListener("pointerdown",wake);d.innerHTML=bat("#e5252a",0,0)+"<span>0%</span>";beep(200,200,"sawtooth",.03);
+later(function(){d.className="yel";d.innerHTML=bat("#1b1b1b",88,1)+"<span>Battery’s fine</span>";beep(110,350,"sawtooth",.07);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+later(function(){d.hidden=true;cb()},2600)},1500)}
+d.addEventListener("pointerdown",wake)},1500)}
+
+/* ---------- step 2: the match ---------- */
+var qs=[
+{q:"When you’re sad, you usually…",o:[["Watch something funny","funny"],["Eat snacks","kind"],["Sit quietly with it","loyal"],["Go do something random","wild"]]},
+{q:"Your best quality is…",o:[["Kind","kind"],["Funny","funny"],["Loyal","loyal"],["Adventurous","wild"]]},
+{q:"A perfect Friday night?",o:[["A movie at home","cozy"],["Out with friends","funny"],["A spontaneous road trip","wild"],["Cooking something good","kind"]]},
+{q:"How do you show you care?",o:[["Say something nice","kind"],["Give a gift","funny"],["Hang out together","loyal"],["Hugs","cozy"]]},
+{q:"Pick your own vibe",o:[["Sunny","kind"],["Cozy","cozy"],["Mysterious","loyal"],["Chaotic","wild"]]}
+],adj={funny:"funny",kind:"kind",loyal:"loyal",wild:"adventurous",cozy:"cozy"};
+var matches={
+funny:{name:"Trevor",what:"traffic cone",job:"Roadworks, 11 years",notes:{funny:"Gets a reaction from everyone who walks past.",kind:"Warns strangers about danger and asks for nothing.",loyal:"Has stood in the same spot since March.",wild:"Gets moved to a new road without notice.",cozy:"Sits calmly in the sun all afternoon."}},
+kind:{name:"Fernando",what:"houseplant",job:"Air quality",notes:{funny:"Has never once talked over your joke.",kind:"Gives you oxygen and expects nothing in return.",loyal:"Will stay in the corner of your room for years.",wild:"Grows toward the window in an unplanned direction.",cozy:"Likes a warm, bright room and a little water."}},
+loyal:{name:"Kevin",what:"toaster",job:"Breakfast",notes:{funny:"Pops up at the worst moment, every time.",kind:"Makes breakfast and never mentions the crumbs.",loyal:"Has been in the same kitchen for eleven years.",wild:"Sets off the smoke alarm now and then.",cozy:"Warm to the touch and smells like bread."}},
+wild:{name:"Dennis",what:"wheelie bin",job:"Waste management",notes:{funny:"Has a lid that opens at awkward times.",kind:"Takes whatever you give him and says nothing.",loyal:"Waits outside for you every Thursday.",wild:"Has been blown down the street twice and came back.",cozy:"Stays in the quiet corner by the garage."}},
+cozy:{name:"Brenda",what:"kettle",job:"Hospitality",notes:{funny:"Whistles when she is excited.",kind:"Makes tea for everyone in the room.",loyal:"On the counter every morning, no days off.",wild:"Has boiled dry twice and kept going.",cozy:"Warm, round, and never far from a biscuit."}}};
+function eyes(x,y,g){return'<circle cx="'+(x-g)+'" cy="'+y+'" r="7" fill="#fff"/><circle cx="'+(x+g)+'" cy="'+y+'" r="7" fill="#fff"/><circle cx="'+(x-g+2)+'" cy="'+(y+1)+'" r="3" fill="#17263a"/><circle cx="'+(x+g-2)+'" cy="'+(y+1)+'" r="3" fill="#17263a"/>'}
+var art={
+funny:'<rect x="22" y="112" width="76" height="9" rx="2" fill="#2d3b4f"/><polygon points="60,20 84,112 36,112" fill="#e8742a"/><polygon points="53,46 67,46 70,62 50,62" fill="#fff"/><polygon points="46,78 74,78 77,94 43,94" fill="#fff"/>'+eyes(60,66,7),
+kind:'<ellipse cx="60" cy="66" rx="9" ry="30" fill="#3f8a4f"/><ellipse cx="38" cy="80" rx="8" ry="24" transform="rotate(-38 38 80)" fill="#4f9d5f"/><ellipse cx="82" cy="80" rx="8" ry="24" transform="rotate(38 82 80)" fill="#4f9d5f"/><polygon points="38,100 82,100 75,132 45,132" fill="#b5603a"/>'+eyes(60,112,8),
+loyal:'<rect x="22" y="62" width="76" height="56" rx="12" fill="#b9c2cc"/><rect x="34" y="56" width="24" height="8" rx="4" fill="#2d3b4f"/><rect x="62" y="56" width="24" height="8" rx="4" fill="#2d3b4f"/><rect x="98" y="76" width="9" height="18" rx="3" fill="#2d3b4f"/><rect x="30" y="118" width="14" height="6" rx="2" fill="#2d3b4f"/><rect x="76" y="118" width="14" height="6" rx="2" fill="#2d3b4f"/>'+eyes(60,88,12),
+wild:'<polygon points="34,52 86,52 80,126 40,126" fill="#3d7d5a"/><rect x="28" y="42" width="64" height="11" rx="3" fill="#2d5f45"/><rect x="50" y="32" width="20" height="9" rx="3" fill="#2d5f45"/><rect x="40" y="108" width="40" height="4" fill="#2d5f45"/><circle cx="46" cy="130" r="6" fill="#2d3b4f"/><circle cx="74" cy="130" r="6" fill="#2d3b4f"/>'+eyes(60,80,9),
+cozy:'<path d="M34 72 Q12 72 14 96 Q16 106 34 102" fill="none" stroke="#2d3b4f" stroke-width="6"/><polygon points="86,78 106,62 106,70 86,94" fill="#c0392b"/><rect x="34" y="60" width="52" height="52" rx="18" fill="#c0392b"/><ellipse cx="60" cy="58" rx="20" ry="6" fill="#2d3b4f"/><circle cx="60" cy="49" r="5" fill="#2d3b4f"/><rect x="30" y="112" width="60" height="8" rx="3" fill="#2d3b4f"/>'+eyes(60,86,9)};
+var cur=0,picks=[],locked=false,rk=null;
+function pct(){var h=0,s=name.toLowerCase();for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%997;return 91+h%9}
+function ranked(){var sc={},fi={};picks.forEach(function(ix,qi){var t=qs[qi].o[ix][1];sc[t]=(sc[t]||0)+1;if(fi[t]===undefined)fi[t]=qi});return Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]||fi[a]-fi[b]})}
+function ask(){locked=false;var it=qs[cur];$("q-who").textContent=name;$("q-of").textContent="Step 2 of 3 · "+(cur+1)+"/"+qs.length;$("qnum").textContent="Question "+(cur+1);$("q").textContent=it.q;$("back").hidden=cur===0;
+var box=$("opts");box.innerHTML="";it.o.forEach(function(o,ix){var b=document.createElement("button");b.type="button";b.className="opt";b.innerHTML="<b>"+"ABCD".charAt(ix)+"</b><span></span>";b.lastChild.textContent=o[0];
+b.addEventListener("click",function(){if(locked)return;locked=true;beep(520+cur*80,80);picks[cur]=ix;cur++;
+if(cur===3&&!deadDone){deadDone=true;dead(ask)}else if(cur<qs.length)ask();else calc()});box.appendChild(b)})}
+$("back").addEventListener("click",function(){if(cur>0){cur--;picks.length=cur;ask()}});
+function calc(){show("s-calc");$("calc-t").textContent="Searching for "+name+"’s match";var fill=$("fill"),st=$("status"),p=0,i=0;fill.style.transition="width .35s linear";fill.style.width="0";
+var m=["Reading your answers","Checking 4 million things","Asking the toaster","Double checking","Found one!"];
+var t=setInterval(function(){p+=9+Math.random()*10;if(p>=99){p=99;clearInterval(t);stall()}fill.style.width=p+"%";st.textContent=m[Math.min(i++,m.length-1)]},480);timers.push(t);
+function stall(){st.textContent="99%. Please wait.";later(function(){st.textContent="Still 99%."},1400);
+later(function(){fill.style.transition="width 1.1s ease-in";fill.style.width="6%";st.textContent="Oops. Starting over.";beep(140,500,"sawtooth")},3000);later(boom,4400)}}
+function boom(){show("s-boom");if(!reduce)$("root").classList.add("shake");var n=3,c=$("count");c.textContent=n;beep(500,140);
+var t=setInterval(function(){n--;if(n>0){c.textContent=n;beep(500,140)}else{clearInterval(t);$("root").classList.remove("shake");profile()}},800);timers.push(t)}
+function profile(){var r=ranked();rk=r;$("p-title").textContent="Match found for "+name;$("p-app").textContent=name;$("p-q").textContent=r[1]?adj[r[0]]+", "+adj[r[1]]:adj[r[0]];$("pct").textContent=pct()+"%";show("s-profile");beep(880,90)}
+$("reveal").addEventListener("click",function(){var r=ranked(),m=matches[r[0]];
+$("r-title").textContent=name+" is matched with "+m.name+" the "+m.what;$("r-name").textContent=m.name;$("r-job").textContent=m.job;$("r-pct").textContent=pct()+"%";
+$("r-photo").innerHTML='<svg viewBox="0 0 120 140" role="img" aria-label="'+m.what+'">'+art[r[0]]+"</svg>";
+var ul=$("notes");ul.innerHTML="";r.slice(0,2).forEach(function(k){var li=document.createElement("li");li.textContent="You scored "+adj[k]+". "+m.name+": "+m.notes[k];ul.appendChild(li)});
+show("s-result");beep(880,90);later(function(){beep(1175,240)},110)});
+
+/* ---------- step 3: the dot ---------- */
+var round=0,times=[],early=0,misses=0,phase="idle",goAt=0,waitT=null,lastXY=[50,50],barT=null;
+var pad=$("pad"),arena=$("arena"),msg=$("msg");
+function setPad(m,t){pad.className=m;pad.textContent=t||""}
+function best(){return times.length?Math.min.apply(null,times):null}
+function stats(){$("st-round").textContent="Round "+Math.min(round,3)+" of 3";$("st-best").textContent=best()?"Best "+best()+" ms":"Best: none yet"}
+$("to3").addEventListener("click",function(){round=0;times=[];early=0;misses=0;show("s-play");nextRound()});
+function nextRound(){round++;if(round>3)return;msg.textContent="";stats();pad.style.left="0";pad.style.top="0";runWait()}
+function runWait(){phase="wait";setPad("wait","Wait for green…");waitT=setTimeout(function(){phase="go";setPad("go","TAP!");goAt=performance.now()},1500+Math.random()*1800);timers.push(waitT)}
+var miss=["Missed.","Too slow.","So close.","Hold still!","Stop moving, dot.","It is fighting back."];
+function dodge(){var s=58;pad.className="dot";pad.textContent="";pad.style.left=Math.random()*(arena.clientWidth-s)+"px";pad.style.top=Math.random()*(arena.clientHeight-s)+"px"}
+function hit(){misses++;msg.textContent=miss[Math.min(misses-1,miss.length-1)];beep(240,90,"square",.03);dodge();if(misses>=6){phase="over";later(disaster,500)}}
+arena.addEventListener("pointerdown",function(e){lastXY=[e.clientX/innerWidth*100,e.clientY/innerHeight*100];
+if(phase==="wait"){clearTimeout(waitT);early++;phase="pause";setPad("","Too early");msg.textContent="You tapped before green. Try again.";beep(180,160,"square",.03);later(runWait,1100)}
+else if(phase==="go"){if(round<3){var t=Math.round(performance.now()-goAt);times.push(t);phase="pause";stats();setPad("",t+" ms");msg.textContent=t<280?"Nice. That is a good time.":"Not bad. The next one counts.";beep(660,110);later(nextRound,1700)}else{phase="dodge";hit()}}
+else if(phase==="dodge"&&e.target===pad)hit()});
+function disaster(){$("fx").classList.add("on");if(!reduce)$("root").classList.add("jitter");msg.textContent="";
+var cx0=lastXY[0],cy0=lastXY[1],o="";for(var k=0;k<11;k++){var a=k/11*Math.PI*2+Math.random()*.4,len=28+Math.random()*60,x1=cx0+Math.cos(a)*len,y1=cy0+Math.sin(a)*len,xm=cx0+Math.cos(a)*len*.5+(Math.random()-.5)*6,ym=cy0+Math.sin(a)*len*.5+(Math.random()-.5)*6,pts=cx0+","+cy0+" "+xm+","+ym+" "+x1+","+y1;
+o+='<polyline points="'+pts+'" fill="none" stroke="#000" stroke-width="4" vector-effect="non-scaling-stroke" opacity=".5"/><polyline points="'+pts+'" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke"/><polyline points="'+xm+","+ym+" "+(xm+Math.cos(a+.8)*14)+","+(ym+Math.sin(a+.8)*14)+'" fill="none" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke"/>'}
+$("cracks").innerHTML=o;noise(260,.18);beep(90,500,"sawtooth",.06);
+var cols=["#ff2d55","#00e5ff","#ffffff","#ffd400"];barT=setInterval(function(){var h="";for(var i=0;i<5;i++)h+='<div class="b" style="top:'+Math.random()*95+"%;height:"+(2+Math.random()*9)+"%;background:"+cols[Math.floor(Math.random()*4)]+'"></div>';$("bars").innerHTML=h},350);timers.push(barT);
+later(function(){clearInterval(barT);$("fx").classList.remove("on");$("root").classList.remove("jitter");$("black").style.display="flex";later(scare,1700)},2700)}
+function scare(){$("black").style.display="none";var sc=$("scare");sc.style.display="flex";noise(380,.3);beep(70,600,"sawtooth",.12);beep(140,400,"square",.08);
+try{navigator.vibrate&&navigator.vibrate(250)}catch(e){}if(!reduce)sc.classList.add("once");
+later(function(){sc.classList.remove("once");sc.style.display="none";news()},1700)}
+
+/* ---------- finale ---------- */
+function news(){var d=new Date(),b=best(),m=matches[rk[0]];
+$("date").textContent=d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · Late edition";
+$("hl").textContent="Local "+name.toUpperCase()+" matched with "+m.what+", then loses to a dot";
+$("sub").textContent="Fib-o-Meter flagged "+lp+"% of the applicant’s answers. Screen reportedly cracked.";
+$("p1").textContent=name+" was matched with "+m.name+" the "+m.what+" at "+pct()+"% compatibility, a result the Match-O-Matic called final. Minutes later"+(b?", after posting an honest best of "+b+" ms,":",")+" the applicant missed a green dot "+misses+" times.";
+$("p2").textContent="The incident happened at "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"."+(early?" Earlier, "+name+" tapped too early "+early+(early===1?" time.":" times."):" "+name+" did not tap early once, which officials called suspicious.")+" Witnesses also report a battery that was fine all along.";
+$("quote").textContent="“I was definitely about to win.” – "+name;show("s-news");beep(660,100)}
+$("share").addEventListener("click",function(){var u=location.href;try{if(navigator.share)navigator.share({title:"Match-O-Matic",url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){$("share").textContent="Link copied"})}catch(e){}});
+$("again").addEventListener("click",function(){clearAll();phase="idle";$("name").value="";$("l-hold").hidden=false;$("l-test").hidden=true;$("l-done").hidden=true;$("share").textContent="Send it to a friend";show("s-name");$("name").focus()});
+
+/* ---------- start ---------- */
+function start(){var v=cleanName($("name").value);if(v.length<2){$("err").textContent="Type your name first.";$("name").focus();beep(180,200,"sawtooth");return}
+name=v;deadDone=false;var no="No. "+(100000+Math.floor(Math.random()*900000));[].forEach.call(document.querySelectorAll(".no"),function(n){n.textContent=no});
+ac();beep(660,90);show("s-lie");size();state("Standby","")}
+$("start").addEventListener("click",start);
+$("name").addEventListener("keydown",function(e){if(e.key==="Enter")start()});
+$("name").addEventListener("input",function(){$("err").textContent=""});
+})();
+</script></body></html>
